@@ -7,12 +7,36 @@
 	if(gs13_cut_open_damage > 0)
 		. += SPAN_WARNING("It has an open incision exposing its contents.")
 
+/obj/item/organ/internal/gs13_stomach/receive_damage(amount, silent = FALSE)
+	var/before = damage
+	. = ..()
+	if(!silent)
+		report_gs13_stomach_damage_threshold(before)
+
+/// Native damage/repair stay authoritative. Report only the most relevant
+/// crossed source threshold, never every tick in the same injury band.
+/obj/item/organ/internal/gs13_stomach/proc/report_gs13_stomach_damage_threshold(before)
+	if(QDELETED(src) || !owner || QDELETED(owner) || owner.stat != CONSCIOUS || owner.get_organ_slot(slot) != src || damage == before)
+		return
+	if(damage > before)
+		if(damage >= max_damage)
+			return // The source stomach has no separate failure message.
+		if(before <= min_broken_damage && damage > min_broken_damage)
+			to_chat(owner, SPAN_WARNING("Your stomach flares up with constant pain. You can hardly stomach the idea of food right now!"))
+		else if(before <= min_bruised_damage && damage > min_bruised_damage)
+			to_chat(owner, SPAN_NOTICE("Your stomach flashes with pain before subsiding. Food doesn't seem like a good idea right now."))
+	else if(before > min_bruised_damage && damage <= min_bruised_damage)
+		to_chat(owner, SPAN_NOTICE("The last bouts of pain in your stomach have died out."))
+	else if(before > min_broken_damage && damage <= min_broken_damage)
+		to_chat(owner, SPAN_NOTICE("The pain in your stomach dies down for now, but food still seems unappealing."))
+
 /// Every actual native repair first closes the tracked incision. Unrelated
 /// injury remains available to the ordinary native medical systems.
 /obj/item/organ/internal/gs13_stomach/heal_internal_damage(amount, robo_repair = FALSE)
 	var/before = damage
 	. = ..()
 	gs13_cut_open_damage = max(0, gs13_cut_open_damage - max(0, before - damage))
+	report_gs13_stomach_damage_threshold(before)
 
 /obj/item/organ/internal/gs13_stomach/rejuvenate()
 	. = ..()
