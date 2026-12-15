@@ -5,6 +5,7 @@ on:
     paths:
       - 'docs/**'
       - 'mkdocs.yml'
+      - '.github/workflows/devdocs.yml'
 
 jobs:
   build_and_deploy:
@@ -12,6 +13,12 @@ jobs:
     name: Build and Deploy
     steps:
       - uses: actions/checkout@v7.0.0
+
+      # Pillow 10.4.0, required by the pinned Material imaging extra, has no
+      # Python 3.14 wheels. Match the Python version used by repository CI.
+      - uses: actions/setup-python@v6.3.0
+        with:
+          python-version: '3.13'
 
       - name: Build docs
         run: |
