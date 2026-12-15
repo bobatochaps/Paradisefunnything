@@ -41,6 +41,11 @@
 /obj/item/mod/core/proc/check_charge(amount)
 	return FALSE
 
+/// Can this core sustain an already-running suit? The base uses the native
+/// ten-unit cutoff; a core with a different reserve scale can define its own.
+/obj/item/mod/core/proc/can_sustain_activation()
+	return charge_amount() > 10
+
 /obj/item/mod/core/proc/update_charge_alert()
 	mod.wearer.clear_alert("mod_charge")
 

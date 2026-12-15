@@ -258,7 +258,7 @@
 		subtract_charge((DEFAULT_CHARGE_DRAIN * 0.25))
 	if(!active)
 		return
-	if(get_charge() <= 10 && active && !activating) //Sometimes we get power being funky, this should fix it.
+	if(!activating && !core?.can_sustain_activation())
 		power_off()
 		return
 	var/malfunctioning_charge_drain = 0
