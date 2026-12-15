@@ -146,7 +146,7 @@ Additional pinned acquisition review resolves the source routes. `code/modules/r
 
 Resume checkpoint: combined code `2523afa4e5d7a4367790d29601d7014297f44c39` passed 332 focused / 387 full native tests, clean compilation, UI and live database checks in run 40421626161. The workspace has been restored to remote documentation checkpoint `0ec4f8b483c2bffe25902b6acd092bbb948ec885`. Implementation continues; the complete port remains unfinished.
 
-## Moth stomach and contextual cloth feeding candidate
+## Moth stomach and contextual cloth feeding
 
 Reviewed pinned providers: `code/modules/mob/living/carbon/human/species_types/mothmen.dm` (Git blob `efea3ea7feb81be1c78fe8cdf8998b4e4255c8aa`), `code/modules/clothing/clothing.dm` (`6525997802ce41f6a4d086e436381b2349076772`), `code/modules/reagents/chemistry/reagents/food_reagents.dm` (`c304dc6a8d2e4cd9835bb1a081f950b264ca8aa5`), `code/__DEFINES/clothing.dm` (`a85dcc8d4d09dc9acaaada293ae04c7f42d2389c`) and `code/__DEFINES/mobs.dm` (`cf3447577a078fd07d8c05925ea31764ad0997a9`). Their complete reviewed bytes were checked against the pinned Git blob hashes. The source commented-out inherent species trait is inactive: actual cloth eating comes from the physical stomach.
 
@@ -156,17 +156,19 @@ A held garment can enter the native food interaction only for a cloth eater outs
 
 The source textile reagent uses nutriment factor thirty and zero wound healing, adds fifteen temporary nutrition below satiety 600 each native life tick, and repays both its initial thirty-nutrition debt and accumulated temporary gain on native chemical deletion. Native baseline nutrition uses the existing per-tick reagent scale. The native final-dose parent callback deletes immediately, so the temporary credit/debt is recorded before that callback to prevent an unrepaid last-tick credit. Saturated and chemically removed doses retain the same repayment rule. Broader source consumable purity/metabolism and nonhuman infection/diet systems remain gates.
 
-Five integration tests cover real player-click attack-chain routing and species creation/organ transplant/death/revival/independent-trait deletion; actual repeated clothing bites, physical damage, mouth/gut rejection and final garment/proxy destruction; real native metabolism/final deletion/satiety/chemical removal; and actual timed feeding invalidated by stomach extraction plus inedible/indestructible exclusions. Native validation is pending (expected 337 focused / 392 full tests). No UI source or art changes are required.
+Five integration tests cover real player-click attack-chain routing and species creation/organ transplant/death/revival/independent-trait deletion; actual repeated clothing bites, physical damage, mouth/gut rejection and final garment/proxy destruction; real native metabolism/final deletion/satiety/chemical removal; and actual timed feeding invalidated by stomach extraction plus inedible/indestructible exclusions. No UI source or art changes are required.
 
 The active modular food override (`modular_gs/code/modules/reagents/chemistry/reagents/food_reagents.dm`, Git blob `9639342ecc9d5e1bbcec3214aa0e352cb79a9ec6`) also extends source nutriment processing to synthetics/Proteans and overrides NOHUNGER nutrition. This candidate covers native human cloth digestion; those broader source metabolism/species contracts remain explicit gates.
 
-Initial native compile passed without warnings, and three of four new tests passed. The timed-feeding fixture was corrected to suspend ordinary background body life while the actual feeding timer runs; otherwise normal gut absorption changed its existing-dose assertion. A full native puppeteer player-click test now additionally exercises the ordinary item attack chain and harm-intent fallback. Updated native validation is pending.
+The timed-feeding fixture suspends ordinary background body life while the actual feeding timer runs, keeping its initial-dose assertion independent of digestive absorption. A native player-click test exercises the ordinary attack chain and harm-intent fallback.
 
 The corrected moth checkpoint `444e866ed0e28fc458a02a477882b86f42558626` passed 337 focused / 392 full native tests, including all five moth tests, with clean compilation, UI and live database validation in [run 41007248705](https://github.com/bobatochaps/Paradisefunnything/actions/runs/41007248705).
 
 ## Critical chest wound spilling
 
 The pinned stomach provider (Git blob `e146052bba6d568dbb541ad7179107c3a96c113f`) lets retained objects escape through an open stomach and a critical external flesh slash. Paradise has no equivalent slash-severity datum; this adapter uses the existing organic chest's violent-open state (also produced by the native Opening Wounds spell), excluding routine surgery and robotic chest panels. Every six seconds, chest damage drives the source-style spill roll. An eligible wound replaces retained-item acid/trauma processing for that scan even on a failed roll. Success releases the actual retained objects, applies five native chest damage per spilled object, and plays/announces the spill. The separate surgical cavity, stomach fluid, and native swallowed mobs are unaffected. This does not add the source wound-generation system or change native combat/surgery.
+
+The integration test passed as part of 338 focused / 393 full native game tests, with clean compilation, UI and live SQL validation at `71a6a5bcc2177b5831c498be07da08ae6b1e1cba` in [run 49425703190](https://github.com/bobatochaps/Paradisefunnything/actions/runs/49425703190).
 
 ### Handheld diagnosis of a prosthetic stomach fault
 
