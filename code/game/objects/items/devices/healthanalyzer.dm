@@ -324,6 +324,9 @@
 	for(var/obj/item/organ/internal/O in H.internal_organs)
 		if(O.is_robotic() && !O.stealth_level)
 			implant_detect += "[O.name].<br>"
+			var/obj/item/organ/internal/gs13_stomach/cybernetic/stomach = O
+			if(mode == DETAILED_HEALTH_SCAN && istype(stomach) && stomach.gs13_emp_failure)
+				msgs += SPAN_WARNING("[capitalize(stomach.name)]: EMP-derived failure. Repair or replace the prosthesis.")
 	if(implant_detect)
 		msgs += SPAN_NOTICE("Detected cybernetic modifications:")
 		msgs += SPAN_NOTICE("[implant_detect]")

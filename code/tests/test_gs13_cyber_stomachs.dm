@@ -117,3 +117,34 @@
 	TEST_ASSERT(stomach.damage > before, "Native processing resumes the real fault only in its new living owner")
 	qdel(stomach)
 	TEST_ASSERT_NULL(recipient.get_organ_slot(GS13_ORGAN_STOMACH), "Actual faulty-organ deletion still releases native ownership and event hooks")
+
+/datum/game_test/room_test/gs13_cyber_stomach_health_analyzer_fault/Run()
+	var/datum/test_puppeteer/examiner = new(src)
+	var/datum/test_puppeteer/patient = examiner.spawn_puppet_nearby()
+	var/mob/living/carbon/human/subject = patient.puppet
+	var/obj/item/organ/internal/gs13_stomach/replaced = subject.get_organ_slot(GS13_ORGAN_STOMACH)
+	var/obj/item/organ/internal/gs13_stomach/cybernetic/stomach = allocate(/obj/item/organ/internal/gs13_stomach/cybernetic)
+	stomach.insert(subject)
+	replaced.forceMove(get_turf(subject))
+	var/obj/item/healthanalyzer/scanner = examiner.spawn_obj_in_hand(/obj/item/healthanalyzer)
+
+	scanner.interact_with_atom(subject, examiner.puppet, list())
+	TEST_ASSERT_NOT(examiner.last_chatlog_has_text("EMP-derived failure"), "A healthy implant is identified without a false fault")
+	stomach.gs13_emp_vulnerability = 100
+	stomach.emp_act(EMP_HEAVY)
+	scanner.interact_with_atom(subject, examiner.puppet, list())
+	TEST_ASSERT_LAST_CHATLOG(examiner, "EMP-derived failure")
+
+	scanner.activate_self(examiner.puppet)
+	scanner.interact_with_atom(subject, examiner.puppet, list())
+	TEST_ASSERT_NOT(examiner.last_chatlog_has_text("EMP-derived failure"), "Simple mode does not reveal detailed organ diagnostics")
+	scanner.activate_self(examiner.puppet)
+	stomach.stealth_level = 1
+	scanner.interact_with_atom(subject, examiner.puppet, list())
+	TEST_ASSERT_NOT(examiner.last_chatlog_has_text("EMP-derived failure"), "The diagnostic does not bypass implant concealment")
+	stomach.stealth_level = 0
+
+	var/obj/item/stack/nanopaste/paste = allocate(/obj/item/stack/nanopaste)
+	stomach.item_interaction(subject, paste, list())
+	scanner.interact_with_atom(subject, examiner.puppet, list())
+	TEST_ASSERT_NOT(examiner.last_chatlog_has_text("EMP-derived failure"), "Native electronic repair clears the handheld diagnostic")
