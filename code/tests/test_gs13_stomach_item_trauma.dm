@@ -193,3 +193,38 @@
 	TEST_ASSERT_EQUAL(subject.nutrition, 50, "Native dry heaves remain unable to spend nutrition")
 	subject.death()
 	TEST_ASSERT_NOT(subject.vomit(lost_nutrition = 24, should_confuse = FALSE, message = FALSE), "Native death guard still rejects vomiting")
+
+/datum/game_test/room_test/gs13_native_critical_stomach_spill/Run()
+	var/mob/living/carbon/human/subject = allocate(/mob/living/carbon/human)
+	subject.notransform = TRUE
+	var/obj/item/organ/internal/gs13_stomach/stomach = subject.get_organ_slot(GS13_ORGAN_STOMACH)
+	var/obj/item/organ/external/chest/chest = subject.get_organ(BODY_ZONE_CHEST)
+	var/obj/item/coin/silver/first_item = allocate(/obj/item/coin/silver)
+	var/obj/item/coin/silver/second_item = allocate(/obj/item/coin/silver)
+	stomach.consume_gs13_item(first_item)
+	chest.open = ORGAN_ORGANIC_VIOLENT_OPEN
+	chest.brute_dam = 100
+	stomach.process_gs13_stomach_items(6)
+	TEST_ASSERT(first_item in stomach.gs13_stomach_contents, "A violent chest wound cannot release items through an intact stomach")
+
+	stomach.gs13_cut_open_damage = 30
+	chest.brute_dam = 0
+	stomach.process_gs13_stomach_items(6)
+	TEST_ASSERT(first_item in stomach.gs13_stomach_contents, "A failed spill roll skips cavity migration for that scan")
+
+	chest.open = ORGAN_ORGANIC_ENCASED_OPEN
+	stomach.process_gs13_stomach_items(6)
+	TEST_ASSERT_EQUAL(chest.hidden, first_item, "Ordinary surgical opening retains normal cavity routing")
+
+	stomach.consume_gs13_item(second_item)
+	var/obj/item/coin/silver/third_item = allocate(/obj/item/coin/silver)
+	stomach.consume_gs13_item(third_item)
+	chest.open = ORGAN_ORGANIC_VIOLENT_OPEN
+	chest.brute_dam = 100
+	stomach.process_gs13_stomach_items(4)
+	TEST_ASSERT(second_item in stomach.gs13_stomach_contents, "A violent wound cannot spill between item scans")
+	stomach.process_gs13_stomach_items(2)
+	TEST_ASSERT_EQUAL(second_item.loc, get_turf(subject), "The critical spill drops the real retained item")
+	TEST_ASSERT_EQUAL(third_item.loc, get_turf(subject), "The same spill drops all retained items")
+	TEST_ASSERT_EQUAL(length(stomach.gs13_stomach_contents), 0, "Dropped objects release stomach movement ownership")
+	TEST_ASSERT_EQUAL(chest.hidden, first_item, "Critical spilling never removes the distinct chest-cavity item")

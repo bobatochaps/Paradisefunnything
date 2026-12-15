@@ -38,6 +38,8 @@
 	var/acid_tick = gs13_item_acid_elapsed >= 6
 	gs13_item_acid_elapsed %= 6
 	var/mob/living/carbon/holder = owner
+	if(acid_tick && process_gs13_critical_wound_spill())
+		return
 	for(var/obj/item/item as anything in gs13_stomach_contents?.Copy())
 		if(QDELETED(src) || owner != holder || QDELETED(holder) || holder.stat == DEAD || holder.get_organ_slot(slot) != src)
 			break

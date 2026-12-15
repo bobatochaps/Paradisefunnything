@@ -18,6 +18,26 @@
 	. = ..()
 	gs13_cut_open_damage = 0
 
+/// Paradise distinguishes a violently opened chest from ordinary surgery.
+/// While both injuries are open, the source skips this item scan even if the roll fails.
+/obj/item/organ/internal/gs13_stomach/proc/process_gs13_critical_wound_spill()
+	if(gs13_cut_open_damage <= 0 || !length(gs13_stomach_contents))
+		return FALSE
+	var/mob/living/carbon/human/body = owner
+	if(!istype(body))
+		return FALSE
+	var/obj/item/organ/external/chest = body.get_organ(parent_organ)
+	if(!chest || chest.is_robotic() || chest.open != ORGAN_ORGANIC_VIOLENT_OPEN)
+		return FALSE
+	if(!SPT_PROB(clamp(chest.get_damage(), 0, 100), 6))
+		return TRUE
+	var/emptied = empty_gs13_contents()
+	if(emptied && !QDELETED(body))
+		body.apply_damage(emptied * 5, BRUTE, parent_organ)
+		playsound(get_turf(body), 'sound/effects/splat.ogg', 50)
+		body.visible_message(SPAN_DANGER("Swallowed objects spill from [body]'s chest wound!"), SPAN_USERDANGER("Swallowed objects spill from your chest wound!"))
+	return TRUE
+
 /// Source retained-object trauma follows the slower six-second item scan.
 /// Native cavity surgery owns an item once it has passed into the chest.
 /obj/item/organ/internal/gs13_stomach/proc/process_gs13_item_trauma(obj/item/item)
